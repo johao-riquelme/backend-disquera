@@ -1,5 +1,7 @@
 package cl.thereyesrecords.disquera.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -20,10 +22,10 @@ public class DetallePedido {
     private Producto producto;
     @Column(nullable = false)
     private Integer cantidad;
-    @Column(name = "precio_unitario", nullable = false)
-    private Integer precioUnitario;
-    @Column(nullable = false)
-    private Long subtotal;
+    @Column(name = "precio_unitario", nullable = false, precision = 12, scale = 2)
+    private BigDecimal precioUnitario;
+    @Column(nullable = false, precision = 21, scale = 2)
+    private BigDecimal subtotal;
     public DetallePedido() {
     }
     public Long getId() {
@@ -50,16 +52,16 @@ public class DetallePedido {
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;
     }
-    public Integer getPrecioUnitario() {
+    public BigDecimal getPrecioUnitario() {
         return precioUnitario;
     }
-    public void setPrecioUnitario(Integer precioUnitario) {
+    public void setPrecioUnitario(BigDecimal precioUnitario) {
         this.precioUnitario = precioUnitario;
     }
-    public Long getSubtotal() {
+    public BigDecimal getSubtotal() {
         return subtotal;
     }
-    public void setSubtotal(Long subtotal) {
+    public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
     }
 }

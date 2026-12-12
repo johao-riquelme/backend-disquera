@@ -59,7 +59,7 @@ public class JwtService {
                     .trim()
                     .toUpperCase(Locale.ROOT);
 
-        if (!List.of("ADMIN", "CLIENTE").contains(rol)) {
+        if (!List.of("ADMIN", "CLIENTE", "VENDEDOR").contains(rol)) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "Rol de usuario no valido"
@@ -75,6 +75,7 @@ public class JwtService {
                 .expiresAt(fechaExpiracion)
                 .id(UUID.randomUUID().toString())
                 .claim("usuarioId", usuario.getId())
+                .claim("versionSesion", usuario.getVersionSesion())
                 .claim("roles", List.of(rol))
                 .build();
 

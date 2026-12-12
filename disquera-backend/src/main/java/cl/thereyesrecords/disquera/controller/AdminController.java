@@ -53,7 +53,7 @@ public class AdminController {
         this.usuarioRepository = usuarioRepository;
     }
 
-    @GetMapping("/ventas")
+    @GetMapping({"/ventas", "/pedidos"})
     public List listarVentas() {
         List<Pedido> pedidos = pedidoRepository.findAll();
         pedidos.sort((a, b) -> {
@@ -92,6 +92,10 @@ public class AdminController {
         for (Usuario u : usuarioRepository.findAll()) {
             Map map = new LinkedHashMap();
             map.put("id", u.getId());
+            map.put("run", u.getRun());
+            map.put("fechaNacimiento", u.getFechaNacimiento());
+            map.put("region", u.getRegion());
+            map.put("comuna", u.getComuna());
             map.put("nombre", u.getNombre());
             map.put("apellido", u.getApellido());
             map.put("correo", u.getCorreo());

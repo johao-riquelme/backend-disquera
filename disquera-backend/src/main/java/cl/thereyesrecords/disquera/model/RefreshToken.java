@@ -30,6 +30,13 @@ public class RefreshToken {
     @Column(nullable = false)
     private boolean revocado = false;
 
+    @Column(name = "version_sesion", nullable = false)
+    private long versionSesion = 0L;
+
+    public long getVersionSesion() {
+        return versionSesion;
+    }
+
     public RefreshToken() {
     }
 
@@ -40,6 +47,7 @@ public class RefreshToken {
             Instant fechaExpiracion) {
 
         this.usuario = usuario;
+        this.versionSesion = usuario.getVersionSesion();
         this.tokenHash = tokenHash;
         this.fechaCreacion = fechaCreacion;
         this.fechaExpiracion = fechaExpiracion;

@@ -25,7 +25,13 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import java.util.Locale;
+
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+
+import cl.thereyesrecords.disquera.model.Usuario;
+import cl.thereyesrecords.disquera.repository.UsuarioRepository;
 
 @Configuration
 public class JwtConfig {
@@ -101,21 +107,83 @@ public class JwtConfig {
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+    public JwtAuthenticationConverter jwtAuthenticationConverter(
+            UsuarioRepository usuarioRepository) {
 
-        JwtGrantedAuthoritiesConverter authoritiesConverter =
-                new JwtGrantedAuthoritiesConverter();
-
-        authoritiesConverter.setAuthoritiesClaimName("roles");
-        authoritiesConverter.setAuthorityPrefix("ROLE_");
-
-        JwtAuthenticationConverter authenticationConverter =
+        JwtAuthenticationConverter converter =
                 new JwtAuthenticationConverter();
 
-        authenticationConverter.setJwtGrantedAuthoritiesConverter(
-            authoritiesConverter
-        );
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
 
-        return authenticationConverter;
+            Object identificador = jwt.getClaims().get("usuarioId");
+
+            if (!(identificador instanceof Number id)) {
+
+                throw new InvalidBearerTokenException(
+                    "Identificador de usuario invalido"
+                );
+            }
+
+            Usuario usuario = usuarioRepository
+                .findById(id.longValue())
+                .orElseThrow(() ->
+                    new InvalidBearerTokenException(
+                        "Usuario no disponible"
+                    )
+                );
+
+            if (!Boolean.TRUE.equals(usuario.getActivo())) {
+
+                throw new InvalidBearerTokenException(
+                    "Usuario desactivado"
+                );
+            }
+
+            if (jwt.getSubject() == null ||
+                usuario.getCorreo() == null ||
+                !usuario.getCorreo().equalsIgnoreCase(jwt.getSubject())) {
+
+                throw new InvalidBearerTokenException(
+                    "Identidad del usuario modificada"
+                );
+            }
+
+            String rol = usuario.getRol() == null
+                ? ""
+                : usuario.getRol().trim().toUpperCase(Locale.ROOT);
+
+            if (!List.of("ADMIN", "CLIENTE", "VENDEDOR").contains(rol)) {
+
+                throw new InvalidBearerTokenException(
+                    "Rol de usuario no valido"
+                );
+            }
+
+            if (!List.of(rol).equals(
+                    jwt.getClaimAsStringList("roles"))) {
+
+                throw new InvalidBearerTokenException(
+                    "Los permisos del usuario han cambiado"
+                );
+            }
+
+            Object version = jwt.getClaims().get("versionSesion");
+
+            if (!(version instanceof Number numeroVersion)
+                    || numeroVersion.longValue()
+                        != usuario.getVersionSesion()) {
+
+                throw new InvalidBearerTokenException(
+                    "La sesion ha sido invalidada"
+                );
+            }
+
+            return List.of(
+                new SimpleGrantedAuthority("ROLE_" + rol)
+            );
+
+        });
+
+        return converter;
     }
 }

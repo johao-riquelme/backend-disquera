@@ -1,3 +1,4 @@
+
 package cl.thereyesrecords.disquera.dto;
 
 import jakarta.validation.Valid;
@@ -16,7 +17,8 @@ public record PedidoRequest(
     @NotNull(message = "Los datos del cliente son obligatorios")
     @Valid
     Cliente cliente,
-    @NotEmpty(message = "El carrito no puede estar vacio")
+
+    @NotEmpty(message = "El carrito no puede estar vacío")
     @Valid
     List<Item> items,
 
@@ -24,7 +26,6 @@ public record PedidoRequest(
 
 ) {
     public record Cliente(
-
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 100)
         String nombre,
@@ -32,20 +33,27 @@ public record PedidoRequest(
         @Size(max = 100)
         String apellido,
         @NotBlank(message = "El correo es obligatorio")
-        @Email(message = "Correo no valido")
+        @Email(message = "Correo no válido")
         String email,
-        @NotBlank(message = "La direccion es obligatoria")
+        @NotBlank(message = "El teléfono es obligatorio")
+        @Pattern(
+            regexp = "^\\+?[0-9]{8,15}$",
+            message = "El número de teléfono no es válido"
+        )
+        String telefono,
+        @NotBlank(message = "La dirección es obligatoria")
         String direccion,
         @NotBlank(message = "La comuna es obligatoria")
         String comuna,
-        @NotBlank(message = "La region es obligatoria")
+        @NotBlank(message = "La región es obligatoria")
         String region,
         String metodoPago
 
     ) {
     }
     public record Item(
-        @NotNull(message = "El ID del articulo es obligatorio")
+
+        @NotNull(message = "El ID del artículo es obligatorio")
         @Positive(message = "El ID debe ser positivo")
         Long id,
         @NotNull(message = "La cantidad es obligatoria")
@@ -60,6 +68,5 @@ public record PedidoRequest(
         public Item(Long id, Integer cantidad) {
             this(id, cantidad, null);
         }
-
     }
 }

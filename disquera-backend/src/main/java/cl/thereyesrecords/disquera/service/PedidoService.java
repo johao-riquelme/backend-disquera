@@ -1,5 +1,8 @@
 package cl.thereyesrecords.disquera.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import cl.thereyesrecords.disquera.dto.PedidoRequest;
 
 import cl.thereyesrecords.disquera.model.Pedido;
@@ -150,7 +153,14 @@ public class PedidoService {
         }
 
         PedidoRequest.Cliente cliente = solicitud.cliente();
+        if (cliente.telefono() == null
+                || !cliente.telefono().matches("^\\+?[0-9]{8,15}$")) {
 
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Debes ingresar un número de teléfono válido"
+        );
+        }
         if (cliente.nombre() == null
                 || cliente.nombre().isBlank()
                 || cliente.apellido() == null
@@ -234,10 +244,11 @@ public class PedidoService {
         Map<ClaveItem, Plan> planes =
                 new LinkedHashMap<>();
 
-        Map<ClaveItem, Long> subtotales =
+        Map<ClaveItem, BigDecimal> subtotales =
                 new LinkedHashMap<>();
 
-        long total = 0L;
+        BigDecimal totalExacto = BigDecimal.ZERO;
+        long total;
 
         try {
 
@@ -276,7 +287,7 @@ public class PedidoService {
                 }
 
                 if (producto.getPrecio() == null
-                        || producto.getPrecio() < 0) {
+                        || producto.getPrecio().signum() < 0) {
 
                     throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
@@ -284,11 +295,11 @@ public class PedidoService {
                                     + producto.getNombre()
                     );
                 }
-                long subtotal = Math.multiplyExact(
-                        producto.getPrecio().longValue(),
-                        (long) cantidad
-                );
-                total = Math.addExact(total, subtotal);
+                BigDecimal subtotal = producto.getPrecioFinal()
+                        .multiply(BigDecimal.valueOf(cantidad));
+
+                totalExacto = totalExacto.add(subtotal);
+
                 productos.put(clave, producto);
                 subtotales.put(clave, subtotal);
             }
@@ -327,10 +338,23 @@ public class PedidoService {
                         plan.getPrecio().longValue(),
                         (long) cantidad
                 );
-                total = Math.addExact(total, subtotal);
+
+                totalExacto = totalExacto.add(
+                        BigDecimal.valueOf(subtotal)
+                );
+
                 planes.put(clave, plan);
-                subtotales.put(clave, subtotal);
+
+                subtotales.put(
+                        clave,
+                        BigDecimal.valueOf(subtotal)
+                );
             }
+
+            // Redondear una sola vez al peso chileno.
+            total = totalExacto
+                    .setScale(0, RoundingMode.HALF_UP)
+                    .longValueExact();
 
         } catch (ArithmeticException ex) {
 
@@ -367,7 +391,19 @@ public class PedidoService {
         pedido.setNombreCliente(nombreCompleto);
         pedido.setCorreoCliente(correo);
         pedido.setDireccionEnvio(direccionCompleta);
-        pedido.setTelefono(null);
+        pedido.setTelefono(cliente.telefono().trim());
+        if (webpay && (
+                solicitud.total() == null ||
+                solicitud.total().longValue() != total
+        )) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El monto del carrito cambio. Actualiza los productos antes de pagar."
+            );
+
+        }
+
         pedido.setTotal(total);
 
         if (webpay && total <= 0) {
@@ -394,7 +430,7 @@ public class PedidoService {
             detalle.setPedidoId(pedidoGuardado.getId());
             detalle.setProductoId(clave.id());
             detalle.setCantidad(cantidad);
-            detalle.setPrecioUnitario(producto.getPrecio());
+            detalle.setPrecioUnitario(producto.getPrecioFinal());
             detalle.setSubtotal(subtotales.get(clave));
             detallesProductos.add(detalle);
             producto.setStock(
@@ -417,7 +453,10 @@ public class PedidoService {
             detalle.setPlanId(clave.id());
             detalle.setCantidad(cantidad);
             detalle.setPrecioUnitario(plan.getPrecio());
-            detalle.setSubtotal(subtotales.get(clave));
+
+            detalle.setSubtotal(
+                    subtotales.get(clave).longValueExact()
+            );
 
             detallesPlanes.add(detalle);
         }

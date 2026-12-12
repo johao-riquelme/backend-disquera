@@ -152,6 +152,15 @@ public class RefreshTokenService {
             );
         }
 
+        if (token.getVersionSesion()
+                != usuario.getVersionSesion()) {
+
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "La sesion ha sido invalidada"
+            );
+        }
+
         // Invalidar el token anterior
         token.setRevocado(true);
 

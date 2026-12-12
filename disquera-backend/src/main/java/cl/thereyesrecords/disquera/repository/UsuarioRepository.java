@@ -1,4 +1,3 @@
-
 package cl.thereyesrecords.disquera.repository;
 
 import java.util.List;
@@ -23,29 +22,33 @@ public interface UsuarioRepository
 
     List<Usuario> findByRol(String rol);
 
-    // Vincular una cuenta sin sobrescribir una identidad existente.
+    Optional<Usuario> findByRun(String run);
+
+    boolean existsByRun(String run);
+
+    boolean existsByRunAndIdNot(String run, Long id);
 
     @Transactional
     @Modifying(
-            clearAutomatically = true,
-            flushAutomatically = true
+        clearAutomatically = true,
+        flushAutomatically = true
     )
     @Query("""
-            update Usuario u
-            set u.googleSub = :sub
-            where u.id = :id
-              and u.googleSub is null
-              and u.activo = true
-              and u.correo = :correo
-              and u.passwordHash = :hash
-              and u.rol = :rol
-            """)
+        update Usuario u
+        set u.googleSub = :sub
+        where u.id = :id
+          and u.googleSub is null
+          and u.activo = true
+          and u.correo = :correo
+          and u.passwordHash = :hash
+          and u.rol = :rol
+        """)
     int vincularGoogleSiDisponible(
-            @Param("id") Long id,
-            @Param("sub") String sub,
-            @Param("correo") String correo,
-            @Param("hash") String hash,
-            @Param("rol") String rol
+        @Param("id") Long id,
+        @Param("sub") String sub,
+        @Param("correo") String correo,
+        @Param("hash") String hash,
+        @Param("rol") String rol
     );
 
 }

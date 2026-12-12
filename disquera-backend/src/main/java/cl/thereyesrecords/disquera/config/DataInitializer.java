@@ -115,7 +115,7 @@ public class DataInitializer implements CommandLineRunner {
             producto.setNombre(inicial.nombre());
             producto.setDescripcion(inicial.descripcion());
             producto.setCategoria(inicial.categoria());
-            producto.setPrecio(inicial.precio());
+            producto.setPrecio(java.math.BigDecimal.valueOf(inicial.precio()));
             producto.setStock(inicial.stock());
             producto.setImagen(inicial.imagen());
             producto.setActivo(true);

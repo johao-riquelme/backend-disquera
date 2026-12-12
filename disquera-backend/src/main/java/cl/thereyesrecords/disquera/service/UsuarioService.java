@@ -1,7 +1,10 @@
+
 package cl.thereyesrecords.disquera.service;
 
+import java.time.LocalDate;
 import java.util.Locale;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -9,17 +12,25 @@ import org.springframework.web.server.ResponseStatusException;
 
 import cl.thereyesrecords.disquera.model.Usuario;
 import cl.thereyesrecords.disquera.repository.UsuarioRepository;
+import cl.thereyesrecords.disquera.util.RutValidator;
 
 @Service
 public class UsuarioService {
+
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder) {
+
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+
     }
+
+    // Compatibilidad con llamadas anteriores.
+
     public Usuario registrarCliente(
             String nombre,
             String apellido,
@@ -28,44 +39,155 @@ public class UsuarioService {
             String telefono,
             String direccion) {
 
+        return registrarCliente(
+            nombre,
+            apellido,
+            correo,
+            contrasena,
+            telefono,
+            direccion,
+            null,
+            null
+        );
+
+    }
+
+    // Registro actualizado de clientes.
+
+    public Usuario registrarCliente(
+            String nombre,
+            String apellido,
+            String correo,
+            String contrasena,
+            String telefono,
+            String direccion,
+            String run,
+            LocalDate fechaNacimiento) {
+
+        // Validar campos obligatorios.
+
         if (nombre == null || nombre.isBlank() ||
             apellido == null || apellido.isBlank() ||
             correo == null || correo.isBlank() ||
             contrasena == null || contrasena.isBlank()) {
+
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "Completa los campos obligatorios"
             );
+
         }
+
+        // Validar contraseña.
+
         if (contrasena.length() < 8) {
+
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "La contraseña debe tener al menos 8 caracteres"
             );
+
         }
+
+        // Normalizar el correo.
+
         String correoLimpio = correo.trim()
                 .toLowerCase(Locale.ROOT);
 
-        if (usuarioRepository.existsByCorreoIgnoreCase(correoLimpio)) {
+        // Evitar correos duplicados.
+
+        if (usuarioRepository.existsByCorreoIgnoreCase(
+                correoLimpio)) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "El correo ya está registrado"
             );
+
         }
+
+        // Normalizar y validar RUN.
+
+        String runNormalizado = null;
+
+        if (run != null) {
+
+            runNormalizado = RutValidator.normalizar(run);
+
+            if (!RutValidator.esValido(runNormalizado)) {
+
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El RUN ingresado no es válido"
+                );
+
+            }
+
+            // Evitar RUN duplicados.
+
+            if (usuarioRepository.existsByRun(
+                    runNormalizado)) {
+
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El RUN ya está registrado"
+                );
+
+            }
+
+        }
+
+        // Impedir fechas de nacimiento futuras.
+
+        if (fechaNacimiento != null &&
+            fechaNacimiento.isAfter(LocalDate.now())) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La fecha de nacimiento no puede ser futura"
+            );
+
+        }
+
+        // Crear el nuevo usuario.
+
         Usuario usuario = new Usuario();
+
+        usuario.setRun(runNormalizado);
         usuario.setNombre(nombre.trim());
         usuario.setApellido(apellido.trim());
         usuario.setCorreo(correoLimpio);
+
+        // Guardar contraseña cifrada mediante BCrypt.
 
         usuario.setPasswordHash(
             passwordEncoder.encode(contrasena)
         );
 
+        usuario.setFechaNacimiento(fechaNacimiento);
         usuario.setTelefono(telefono);
         usuario.setDireccion(direccion);
+
+        // El registro público siempre crea clientes.
+
         usuario.setRol("cliente");
         usuario.setActivo(true);
 
-        return usuarioRepository.save(usuario);
+        // Guardar en MySQL.
+
+        try {
+
+            return usuarioRepository.saveAndFlush(usuario);
+
+        } catch (DataIntegrityViolationException ex) {
+
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "El registro entra en conflicto con los datos existentes"
+            );
+
+        }
+
     }
+
 }

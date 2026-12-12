@@ -149,6 +149,7 @@ public class PedidoController {
             compra.put("total", pedido.getTotal());
             compra.put("estado", pedido.getEstado());
             compra.put("medioPago", pedido.getMedioPago());
+            compra.put("telefono", pedido.getTelefono());
 
             compra.put(
                     "direccionEnvio",

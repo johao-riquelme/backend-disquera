@@ -61,6 +61,15 @@ public class SecurityConfig {
                     "/api/usuarios/google", "/api/usuarios/refresh",
                     "/api/usuarios/logout").permitAll()
 
+                .requestMatchers(HttpMethod.GET,
+                    "/api/admin/pedidos",
+                    "/api/admin/pedidos/*")
+                    .hasAnyRole("ADMIN", "VENDEDOR")
+
+                .requestMatchers(HttpMethod.GET,
+                    "/api/usuarios/sesion")
+                    .hasAnyRole("ADMIN", "CLIENTE", "VENDEDOR")
+
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST,
                     "/api/productos", "/api/productos/**").hasRole("ADMIN")
@@ -77,8 +86,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/webpay/simular-aprobacion").hasRole("ADMIN")
                 // Pedidos y pagos requieren identidad autenticada.
                 .requestMatchers("/api/pedidos", "/api/pedidos/**",
-                    "/api/webpay/**").authenticated()
-                .anyRequest().authenticated())
+                    "/api/webpay/**").hasAnyRole("ADMIN", "CLIENTE")
+                .anyRequest().hasAnyRole("ADMIN", "CLIENTE"))
 
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()))
