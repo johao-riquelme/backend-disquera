@@ -34,7 +34,9 @@ public class UsuarioController {
             datos.telefono(),
             datos.direccion(),
             datos.run(),
-            datos.fechaNacimiento()
+            datos.fechaNacimiento(),
+            datos.region(),
+            datos.comuna()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(

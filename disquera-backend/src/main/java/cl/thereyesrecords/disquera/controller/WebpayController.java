@@ -294,6 +294,8 @@ public class WebpayController {
         respuesta.put("aprobado", true);
         respuesta.put("idOrden", pedido.getId());
         respuesta.put("total", pedido.getTotal());
+        respuesta.put("metodoEntrega", pedido.getMetodoEntrega());
+        respuesta.put("direccionEnvio", pedido.getDireccionEnvio());
         respuesta.put("estado", pedido.getEstado());
         respuesta.put("medioPago", "Webpay Plus");
         respuesta.put(

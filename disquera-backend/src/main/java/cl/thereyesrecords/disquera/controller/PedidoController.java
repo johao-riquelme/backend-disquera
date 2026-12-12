@@ -151,6 +151,8 @@ public class PedidoController {
             compra.put("medioPago", pedido.getMedioPago());
             compra.put("telefono", pedido.getTelefono());
 
+            compra.put("metodoEntrega", pedido.getMetodoEntrega());
+
             compra.put(
                     "direccionEnvio",
                     pedido.getDireccionEnvio()

@@ -138,4 +138,25 @@ public class AdminUsuariosController {
             true
         );
     }
+
+    public record CambiarRolRequest(
+
+        @NotBlank
+        @Size(max = 20)
+        String rol
+
+    ) {}
+
+    @PatchMapping("/{id}/rol")
+    public UsuarioRespuesta cambiarRol(
+            @PathVariable Long id,
+            @Valid @RequestBody CambiarRolRequest solicitud,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return servicio.cambiarRol(
+            id,
+            obtenerAdministradorId(jwt),
+            solicitud.rol()
+        );
+    }
 }

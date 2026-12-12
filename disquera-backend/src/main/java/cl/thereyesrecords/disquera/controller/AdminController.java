@@ -116,6 +116,7 @@ public class AdminController {
         dto.put("correoCliente", p.getCorreoCliente());
         dto.put("telefono", p.getTelefono());
         dto.put("direccionEnvio", p.getDireccionEnvio());
+        dto.put("metodoEntrega", p.getMetodoEntrega());
         dto.put("total", p.getTotal());
         dto.put("medioPago", p.getMedioPago());
         dto.put("estado", p.getEstado());

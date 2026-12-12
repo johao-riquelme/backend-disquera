@@ -21,6 +21,17 @@ public class Pedido {
     private String telefono;
     @Column(name = "direccion_envio", nullable = false)
     private String direccionEnvio;
+
+    @Column(name = "metodo_entrega", nullable = false, length = 20)
+    private String metodoEntrega = "domicilio";
+
+    public String getMetodoEntrega() {
+        return metodoEntrega;
+    }
+
+    public void setMetodoEntrega(String metodoEntrega) {
+        this.metodoEntrega = metodoEntrega;
+    }
     @Column(nullable = false)
     private Long total = 0L;
     @Column(name = "medio_pago", nullable = false, length = 20)

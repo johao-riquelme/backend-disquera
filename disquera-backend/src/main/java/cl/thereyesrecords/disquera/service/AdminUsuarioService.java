@@ -335,4 +335,74 @@ public class AdminUsuarioService {
 
         return guardar(usuario);
     }
+
+    // Cambiar el rol de un cliente o vendedor.
+
+    @Transactional
+    public UsuarioRespuesta cambiarRol(
+            Long id,
+            Long administradorId,
+            String nuevoRol) {
+
+        if (id.equals(administradorId)) {
+
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "No puedes cambiar el rol de tu propia cuenta"
+            );
+        }
+
+        String rolNormalizado = nuevoRol == null
+                ? ""
+                : nuevoRol.trim().toLowerCase(Locale.ROOT);
+
+        if (!List.of("cliente", "vendedor")
+                .contains(rolNormalizado)) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Solo se permite cambiar entre cliente y vendedor"
+            );
+        }
+
+        Usuario usuario = entityManager.find(
+            Usuario.class,
+            id,
+            LockModeType.PESSIMISTIC_WRITE
+        );
+
+        if (usuario == null) {
+
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario no encontrado"
+            );
+        }
+
+        entityManager.refresh(
+            usuario,
+            LockModeType.PESSIMISTIC_WRITE
+        );
+
+        if ("admin".equalsIgnoreCase(usuario.getRol())) {
+
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Las cuentas administrativas estan protegidas"
+            );
+        }
+
+        if (rolNormalizado.equalsIgnoreCase(usuario.getRol())) {
+
+            return convertir(usuario);
+        }
+
+        usuario.setRol(rolNormalizado);
+
+        // Invalidar access tokens y refresh tokens anteriores.
+
+        usuario.incrementarVersionSesion();
+
+        return guardar(usuario);
+    }
 }

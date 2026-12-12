@@ -556,7 +556,12 @@ public class AuthController {
     ) {
 
         return "cliente".equalsIgnoreCase(usuario.getRol())
-                || "admin".equalsIgnoreCase(usuario.getRol());
+                || "admin".equalsIgnoreCase(usuario.getRol())
+                || (
+                    "vendedor".equalsIgnoreCase(usuario.getRol())
+                    && usuario.getGoogleSub() != null
+                    && !usuario.getGoogleSub().isBlank()
+                );
     }
 
     private ResponseEntity<Map<String, Object>> errorGoogle(

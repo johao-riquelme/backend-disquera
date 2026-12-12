@@ -153,6 +153,21 @@ public class PedidoService {
         }
 
         PedidoRequest.Cliente cliente = solicitud.cliente();
+
+        String metodoEntrega = cliente.metodoEntrega() == null
+                ? "domicilio"
+                : cliente.metodoEntrega();
+
+        if (!"domicilio".equals(metodoEntrega)
+                && !"retiro".equals(metodoEntrega)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Metodo de entrega no valido"
+            );
+        }
+
+        boolean domicilio = "domicilio".equals(metodoEntrega);
         if (cliente.telefono() == null
                 || !cliente.telefono().matches("^\\+?[0-9]{8,15}$")) {
 
@@ -167,12 +182,14 @@ public class PedidoService {
                 || cliente.apellido().isBlank()
                 || cliente.email() == null
                 || cliente.email().isBlank()
-                || cliente.direccion() == null
-                || cliente.direccion().isBlank()
-                || cliente.comuna() == null
-                || cliente.comuna().isBlank()
-                || cliente.region() == null
-                || cliente.region().isBlank()) {
+                || (domicilio && (
+                    cliente.direccion() == null
+                    || cliente.direccion().isBlank()
+                    || cliente.comuna() == null
+                    || cliente.comuna().isBlank()
+                    || cliente.region() == null
+                    || cliente.region().isBlank()
+                ))) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -378,12 +395,23 @@ public class PedidoService {
                     "Nombre o correo demasiado largo"
             );
         }
-        String direccionCompleta =
-                cliente.direccion().trim()
-                        + ", "
-                        + cliente.comuna().trim()
-                        + ", "
-                        + cliente.region().trim();
+        String direccionCompleta = domicilio
+
+                ? cliente.direccion().trim()
+                    + ", "
+                    + cliente.comuna().trim()
+                    + ", "
+                    + cliente.region().trim()
+
+                : "Retiro en tienda";
+
+        if (direccionCompleta.length() > 255) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La direccion completa es demasiado larga"
+            );
+        }
 
         Pedido pedido = new Pedido();
 
@@ -391,6 +419,7 @@ public class PedidoService {
         pedido.setNombreCliente(nombreCompleto);
         pedido.setCorreoCliente(correo);
         pedido.setDireccionEnvio(direccionCompleta);
+        pedido.setMetodoEntrega(metodoEntrega);
         pedido.setTelefono(cliente.telefono().trim());
         if (webpay && (
                 solicitud.total() == null ||

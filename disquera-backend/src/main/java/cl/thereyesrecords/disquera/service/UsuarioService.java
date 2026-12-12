@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import cl.thereyesrecords.disquera.model.Usuario;
 import cl.thereyesrecords.disquera.repository.UsuarioRepository;
 import cl.thereyesrecords.disquera.util.RutValidator;
+import cl.thereyesrecords.disquera.util.ZonaRegistroValidator;
 
 @Service
 public class UsuarioService {
@@ -64,6 +65,63 @@ public class UsuarioService {
             String run,
             LocalDate fechaNacimiento) {
 
+        return registrarInterno(
+            nombre, apellido, correo, contrasena,
+            telefono, direccion, run, fechaNacimiento,
+            null, null
+        );
+    }
+
+    // Registro publico con datos de despacho.
+
+    public Usuario registrarCliente(
+            String nombre,
+            String apellido,
+            String correo,
+            String contrasena,
+            String telefono,
+            String direccion,
+            String run,
+            LocalDate fechaNacimiento,
+            String region,
+            String comuna) {
+
+        if (direccion == null || direccion.isBlank()
+                || direccion.length() > 300) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La direccion es obligatoria y admite hasta 300 caracteres"
+            );
+        }
+
+        if (!ZonaRegistroValidator.esValida(region, comuna)) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La region y la comuna no son validas"
+            );
+        }
+
+        return registrarInterno(
+            nombre, apellido, correo, contrasena,
+            telefono, direccion, run, fechaNacimiento,
+            region.trim(), comuna.trim()
+        );
+    }
+
+    private Usuario registrarInterno(
+            String nombre,
+            String apellido,
+            String correo,
+            String contrasena,
+            String telefono,
+            String direccion,
+            String run,
+            LocalDate fechaNacimiento,
+            String region,
+            String comuna) {
+
         // Validar campos obligatorios.
 
         if (nombre == null || nombre.isBlank() ||
@@ -85,6 +143,57 @@ public class UsuarioService {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "La contraseña debe tener al menos 8 caracteres"
+            );
+
+        }
+
+        // Validar longitud de los datos personales.
+
+        if (nombre.trim().length() > 50) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "El nombre admite hasta 50 caracteres"
+            );
+
+        }
+
+        if (apellido.trim().length() > 100) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "El apellido admite hasta 100 caracteres"
+            );
+
+        }
+
+        if (correo.trim().length() > 100) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "El correo admite hasta 100 caracteres"
+            );
+
+        }
+
+        if (direccion != null && direccion.length() > 300) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La direccion admite hasta 300 caracteres"
+            );
+
+        }
+
+        // BCrypt admite un maximo de 72 bytes.
+
+        if (contrasena.getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+            ).length > 72) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La contrasena supera el limite de 72 bytes"
             );
 
         }
@@ -166,7 +275,12 @@ public class UsuarioService {
 
         usuario.setFechaNacimiento(fechaNacimiento);
         usuario.setTelefono(telefono);
-        usuario.setDireccion(direccion);
+        usuario.setDireccion(
+            direccion == null ? null : direccion.trim()
+        );
+
+        usuario.setRegion(region);
+        usuario.setComuna(comuna);
 
         // El registro público siempre crea clientes.
 

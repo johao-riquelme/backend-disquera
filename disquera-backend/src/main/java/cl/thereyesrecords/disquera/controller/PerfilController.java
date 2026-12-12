@@ -25,6 +25,7 @@ import jakarta.validation.constraints.PastOrPresent;
 
 @RestController
 @RequestMapping("/api/perfil")
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearerAuth")
 public class PerfilController {
 
     private final UsuarioRepository usuarioRepository;

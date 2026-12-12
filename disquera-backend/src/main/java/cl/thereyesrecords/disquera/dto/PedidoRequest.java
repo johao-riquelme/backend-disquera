@@ -41,15 +41,36 @@ public record PedidoRequest(
             message = "El número de teléfono no es válido"
         )
         String telefono,
-        @NotBlank(message = "La dirección es obligatoria")
         String direccion,
-        @NotBlank(message = "La comuna es obligatoria")
         String comuna,
-        @NotBlank(message = "La región es obligatoria")
         String region,
-        String metodoPago
+        String metodoPago,
+
+        @Pattern(
+            regexp = "domicilio|retiro",
+            message = "Metodo de entrega no valido"
+        )
+        String metodoEntrega
 
     ) {
+
+        public Cliente(
+            String nombre,
+            String apellido,
+            String email,
+            String telefono,
+            String direccion,
+            String comuna,
+            String region,
+            String metodoPago
+        ) {
+
+            this(
+                nombre, apellido, email, telefono,
+                direccion, comuna, region,
+                metodoPago, "domicilio"
+            );
+        }
     }
     public record Item(
 
