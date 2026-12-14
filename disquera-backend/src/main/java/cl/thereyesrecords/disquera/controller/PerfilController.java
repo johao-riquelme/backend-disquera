@@ -24,7 +24,7 @@ import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.PastOrPresent;
 
 @RestController
-@RequestMapping("/api/perfil")
+@RequestMapping("/api/v1/perfil")
 @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearerAuth")
 public class PerfilController {
 

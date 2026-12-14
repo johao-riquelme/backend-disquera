@@ -43,10 +43,10 @@ public class SecurityConfig {
                 .csrfTokenRepository(csrfRepository)
                 .csrfTokenRequestHandler(new XorCsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers(
-                    "/api/productos", "/api/productos/**",
-                    "/api/admin/**",
-                    "/api/pedidos", "/api/pedidos/**",
-                    "/api/webpay/**"
+                    "/api/v1/productos", "/api/v1/productos/**",
+                    "/api/v1/admin/**",
+                    "/api/v1/pedidos", "/api/v1/pedidos/**",
+                    "/api/v1/webpay/**"
                 ))
 
             .authorizeHttpRequests(auth -> auth
@@ -54,39 +54,39 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
                     "/v3/api-docs", "/v3/api-docs/**").permitAll()
-                .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/csrf").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/api/v1/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST,
-                    "/api/usuarios/registro", "/api/usuarios/login",
-                    "/api/usuarios/google", "/api/usuarios/refresh",
-                    "/api/usuarios/logout").permitAll()
+                    "/api/v1/usuarios/registro", "/api/v1/usuarios/login",
+                    "/api/v1/usuarios/google", "/api/v1/usuarios/refresh",
+                    "/api/v1/usuarios/logout").permitAll()
 
                 .requestMatchers(HttpMethod.GET,
-                    "/api/admin/pedidos",
-                    "/api/admin/pedidos/*")
+                    "/api/v1/admin/pedidos",
+                    "/api/v1/admin/pedidos/*")
                     .hasAnyRole("ADMIN", "VENDEDOR")
 
                 .requestMatchers(HttpMethod.GET,
-                    "/api/usuarios/sesion")
+                    "/api/v1/usuarios/sesion")
                     .hasAnyRole("ADMIN", "CLIENTE", "VENDEDOR")
 
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST,
-                    "/api/productos", "/api/productos/**").hasRole("ADMIN")
+                    "/api/v1/productos", "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT,
-                    "/api/productos", "/api/productos/**").hasRole("ADMIN")
+                    "/api/v1/productos", "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH,
-                    "/api/productos", "/api/productos/**").hasRole("ADMIN")
+                    "/api/v1/productos", "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE,
-                    "/api/productos", "/api/productos/**").hasRole("ADMIN")
+                    "/api/v1/productos", "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET,
-                    "/api/productos", "/api/productos/*").permitAll()
+                    "/api/v1/productos", "/api/v1/productos/*").permitAll()
 
                 // La simulacion de pagos queda restringida a administradores.
-                .requestMatchers("/api/webpay/simular-aprobacion").hasRole("ADMIN")
+                .requestMatchers("/api/v1/webpay/simular-aprobacion").hasRole("ADMIN")
                 // Pedidos y pagos requieren identidad autenticada.
-                .requestMatchers("/api/pedidos", "/api/pedidos/**",
-                    "/api/webpay/**").hasAnyRole("ADMIN", "CLIENTE")
+                .requestMatchers("/api/v1/pedidos", "/api/v1/pedidos/**",
+                    "/api/v1/webpay/**").hasAnyRole("ADMIN", "CLIENTE")
                 .anyRequest().hasAnyRole("ADMIN", "CLIENTE"))
 
             .exceptionHandling(ex -> ex
@@ -126,7 +126,7 @@ public class SecurityConfig {
             "Content-Type", "Authorization", "X-CSRF-TOKEN", "X-XSRF-TOKEN"));
         config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", config);
+        source.registerCorsConfiguration("/api/v1/**", config);
         return source;
     }
 

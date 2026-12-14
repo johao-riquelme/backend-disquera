@@ -19,7 +19,7 @@ import cl.thereyesrecords.disquera.model.Producto;
 import cl.thereyesrecords.disquera.service.ProductoService;
 
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping("/api/v1/productos")
 public class ProductoController {
 
     private final ProductoService productoService;

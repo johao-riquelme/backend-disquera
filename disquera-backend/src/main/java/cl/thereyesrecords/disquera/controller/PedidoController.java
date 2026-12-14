@@ -35,7 +35,7 @@ import java.util.Map;
 
 @RestController
 @SecurityRequirement(name = "bearerAuth")
-@RequestMapping("/api/pedidos")
+@RequestMapping("/api/v1/pedidos")
 public class PedidoController {
 
     private final PedidoService pedidoService;

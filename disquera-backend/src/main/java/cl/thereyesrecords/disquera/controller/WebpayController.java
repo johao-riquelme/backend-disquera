@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/webpay")
+@RequestMapping("/api/v1/webpay")
 @SecurityRequirement(name = "bearerAuth")
 public class WebpayController {
 

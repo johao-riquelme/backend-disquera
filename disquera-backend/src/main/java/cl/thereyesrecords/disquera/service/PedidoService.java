@@ -129,7 +129,7 @@ public class PedidoService {
         if (solicitud != null && solicitud.cliente() != null
                 && "webpay".equalsIgnoreCase(solicitud.cliente().metodoPago())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Para Webpay utiliza /api/webpay/iniciar");
+                    "Para Webpay utiliza /api/v1/webpay/iniciar");
         }
         return crearPedidoInterno(solicitud, false);
     }

@@ -39,7 +39,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 public class AuthController {
 
     private final UsuarioRepository usuarioRepository;
@@ -153,7 +153,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
-                .path("/api/usuarios")
+                .path("/api/v1/usuarios")
                 .maxAge(maxAge)
                 .build();
 

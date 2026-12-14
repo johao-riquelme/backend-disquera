@@ -26,7 +26,7 @@ import java.util.Objects;
 
 @RestController
 @SecurityRequirement(name = "bearerAuth")
-@RequestMapping("/api/admin")
+@RequestMapping("/api/v1/admin")
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class AdminController {
 
